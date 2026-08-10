@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การผจญภัยของพ่อมดน้อย - โหมดประสมคำ</title>
+    <style>
+        :root {
+            --bg-color: #1a0b2e;
+            --consonant-color: #3498db; /* สีน้ำเงินสำหรับพยัญชนะ */
+            --vowel-color: #e74c3c;    /* สีแดงสำหรับสระ */
+        }
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-color);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+        }
+        h1 { color: #f1c40f; text-shadow: 2px 2px #d35400; }
+        
+        /* พื้นที่หม้อปรุงยาเวทมนตร์ (Drop Zone) */
+        #cauldron {
+            background: rgba(255, 255, 255, 0.1);
+            border: 4px dashed #9b59b6;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            min-height: 120px;
+        }
+        
+        .drop-slot {
+            width: 100px;
+            height: 100px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+
+        /* การ์ดตัวอักษร */
+        #inventory {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: grab;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            user-select: none;
+        }
+        
+        .card:active { cursor: grabbing; }
+        .card.consonant { background-color: var(--consonant-color); border: 3px solid #2980b9; }
+        .card.vowel { background-color: var(--vowel-color); border: 3px solid #c0392b; }
+
+        #target-display {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #2ecc71;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>เวทมนตร์ประสมคำ 🪄</h1>
+    <div id="target-display">ภารกิจ: จงปรุงคำว่า <strong>"กา"</strong></div>
+
+    <!-- Drop Zones -->
+    <div id="cauldron">
+        <div class="drop-slot" id="slot-consonant" data-accept="consonant">_</div>
+        <div class="drop-slot" id="slot-vowel" data-accept="vowel">_</div>
+    </div>
+
+    <!-- Inventory / Draggable Cards -->
+    <div id="inventory">
+        <!-- พยัญชนะ -->
+        <div class="card consonant" draggable="true" data-type="consonant" data-value="ก">ก</div>
+        <div class="card consonant" draggable="true" data-type="consonant" data-value="ป">ป</div>
+        <div class="card consonant" draggable="true" data-type="consonant" data-value="ต">ต</div>
+        <!-- สระ -->
+        <div class="card vowel" draggable="true" data-type="vowel" data-value="า">า</div>
+        <div class="card vowel" draggable="true" data-type="vowel" data-value="ี">ี</div>
+    </div>
+
+    <!-- ส่วนสร้างเสียงสังเคราะห์ (ไม่ต้องใช้ไฟล์เสียงภายนอกสำหรับการตั้งต้น) -->
+    <script>
+        const cards = document.querySelectorAll('.card');
+        const slots = document.querySelectorAll('.drop-slot');
+        let currentConsonant = "";
+        let currentVowel = "";
+        const targetWord = "กา"; // เป้าหมายปัจจุบัน
+
+        // เพิ่ม Event Listeners สำหรับการลาก (Drag)
+        cards.forEach(card => {
+            card.addEventListener('dragstart', dragStart);
+        });
+
+        // เพิ่ม Event Listeners สำหรับจุดวาง (Drop)
+        slots.forEach(slot => {
+            slot.addEventListener('dragover', dragOver);
+            slot.addEventListener('dragenter', dragEnter);
+            slot.addEventListener('dragleave', dragLeave);
+            slot.addEventListener('drop', dragDrop);
+        });
+
+        let draggedCard = null;
+
+        function dragStart(e) {
+            draggedCard = this;
+            setTimeout(() => this.style.display = 'none', 0);
+        }
+
+        function dragOver(e) { e.preventDefault(); }
+        function dragEnter(e) { e.preventDefault(); this.style.borderColor = '#f1c40f'; }
+        function dragLeave(e) { this.style.borderColor = 'white'; }
+
+        function dragDrop(e) {
+            this.style.borderColor = 'white';
+            const cardType = draggedCard.getAttribute('data-type');
+            const slotAccepts = this.getAttribute('data-accept');
+
+            // ตรวจสอบว่าวางถูกช่องหรือไม่ (ช่องพยัญชนะรับเฉพาะพยัญชนะ)
+            if (cardType === slotAccepts) {
+                this.textContent = draggedCard.getAttribute('data-value');
+                this.style.backgroundColor = draggedCard.style.backgroundColor;
+                
+                if (cardType === 'consonant') currentConsonant = draggedCard.getAttribute('data-value');
+                if (cardType === 'vowel') currentVowel = draggedCard.getAttribute('data-value');
+
+                checkWinCondition();
+            }
+            draggedCard.style.display = 'flex'; // แสดงการ์ดกลับคืนใน Inventory
+        }
+
+        // รีเซ็ตการลากกรณีลากไปปล่อยที่อื่น
+        document.addEventListener('dragend', function(e) {
+            if(draggedCard) draggedCard.style.display = 'flex';
+        });
+
+        function checkWinCondition() {
+            if (currentConsonant && currentVowel) {
+                const combinedWord = currentConsonant + currentVowel;
+                
+                if (combinedWord === targetWord) {
+                    // สร้าง Effect ความสำเร็จ
+                    document.getElementById('cauldron').style.borderColor = '#2ecc71';
+                    document.getElementById('cauldron').style.boxShadow = '0 0 20px #2ecc71';
+                    
+                    // ใช้ Web Speech API เล่นเสียง "กอ - อา - กา"
+                    playSuccessAudio(`กอ, อา, ${combinedWord}`);
+                    
+                    setTimeout(() => {
+                        alert("เก่งมาก! พ่อมดน้อยปรุงยาสำเร็จแล้ว 🎉");
+                        // ใส่โค้ดเลื่อนไปยังคำต่อไป (เช่น ป่า, ต้น, ฯลฯ) ที่นี่
+                    }, 1500);
+                }
+            }
+        }
+
+        function playSuccessAudio(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'th-TH'; // กำหนดเป็นภาษาไทย
+                utterance.rate = 0.8; // ปรับความเร็วให้เด็กฟังชัดๆ
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+    </script>
+</body>
+</html>
